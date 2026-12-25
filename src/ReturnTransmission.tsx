@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase, type DailyEntry, type DailyResponse } from "./lib/supabase";
-import { getLoomEmbedUrl, getResponseReleaseTime } from "./lib/transmissions";
+import { getVideoLink, getVideoEmbedUrl, getResponseReleaseTime } from "./lib/transmissions";
 import PreviewMedia from "./PreviewMedia";
 
 const card =
@@ -99,8 +99,8 @@ export default function ReturnTransmission({
   const save = async (event: FormEvent) => {
     event.preventDefault();
     if ((!preview && !supabase) || saving) return;
-    if (!getLoomEmbedUrl(video.trim()) || (song.trim() && !getSpotifyTrackId(song.trim()))) {
-      setError("Use a Loom share link and, optionally, a Spotify track link.");
+    if (!getVideoLink(video.trim()) || (song.trim() && !getSpotifyTrackId(song.trim()))) {
+      setError("Use an HTTPS video link and, optionally, a Spotify track link.");
       return;
     }
     setSaving(true);
@@ -148,7 +148,8 @@ export default function ReturnTransmission({
     }
   };
 
-  const embed = response ? getLoomEmbedUrl(response.video_url) : null;
+  const videoLink = response ? getVideoLink(response.video_url) : null;
+  const embed = response ? getVideoEmbedUrl(response.video_url) : null;
   const track = response?.spotify_url ? getSpotifyTrackId(response.spotify_url) : null;
 
   return (
@@ -191,7 +192,7 @@ export default function ReturnTransmission({
       {editing && (
         <form onSubmit={save} className={`${card} mb-5 space-y-5`}>
           <label className="block text-sm text-violet-100/75">
-            Loom video link
+            Video link
             <input
               disabled={saving}
               className={field}
@@ -200,7 +201,7 @@ export default function ReturnTransmission({
               maxLength={2048}
               value={video}
               onChange={(e) => setVideo(e.target.value)}
-              placeholder="https://www.loom.com/share/…"
+              placeholder="https://drive.google.com/file/d/.../view"
             />
           </label>
           <label className="block text-sm text-violet-100/75">
@@ -224,12 +225,14 @@ export default function ReturnTransmission({
               maxLength={50000}
               value={transcript}
               onChange={(e) => setTranscript(e.target.value)}
-              placeholder="Paste your Loom transcript here"
+              placeholder="Paste your video transcript here"
             />
           </label>
           <p className="text-xs leading-5 text-violet-100/50">
-            Use a Loom video that can be embedded. Anyone with its direct link may be able to watch
-            it before this page releases it.
+            Upload your Clipchamp export to Google Drive and paste its share link, or use another
+            HTTPS video link. Loom and Google Drive videos play here; other hosts open in a new tab.
+            Give your recipient access. Anyone with its direct link may be able to watch before this
+            page releases it.
           </p>
           <div className="flex gap-4">
             <button
@@ -263,16 +266,32 @@ export default function ReturnTransmission({
             {preview ? (
               <PreviewMedia kind="video" title="Your return video" />
             ) : (
-              embed && (
-                <iframe
-                  className="aspect-video w-full rounded-xl bg-[#090111]"
-                  src={embed}
-                  title="Return transmission on Loom"
-                  allow="fullscreen; picture-in-picture"
-                  allowFullScreen
-                  loading="lazy"
-                />
-              )
+              <>
+                {embed && (
+                  <iframe
+                    className="aspect-video w-full rounded-xl bg-[#090111]"
+                    src={embed}
+                    title="Return transmission video"
+                    allow="fullscreen; picture-in-picture"
+                    allowFullScreen
+                    loading="lazy"
+                  />
+                )}
+                {videoLink ? (
+                  <a
+                    href={videoLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 block rounded-lg border border-cyan-100/30 px-4 py-3 text-center text-sm text-cyan-100 underline underline-offset-4"
+                  >
+                    {embed ? "Open video in a new tab" : "Open video"}
+                  </a>
+                ) : (
+                  <p className="p-5 text-sm text-rose-200">
+                    This video link is invalid. Please edit the reply.
+                  </p>
+                )}
+              </>
             )}
           </article>
           <div className="grid content-start gap-4">

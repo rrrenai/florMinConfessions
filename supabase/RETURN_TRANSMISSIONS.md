@@ -3,6 +3,29 @@
 For deployment ownership, all pending settings, blockers, and live acceptance checks,
 see [the deployment handoff](HANDOFF.md).
 
+## Update: video links beyond Loom
+
+For existing deployments, apply `migrations/202612250001_return_video_links.sql`
+once in the Supabase SQL editor before publishing the updated frontend. It replaces
+the Loom-only URL constraint with an HTTPS URL constraint; existing replies and
+access policies remain unchanged. New projects must apply this after the first two
+migrations too. Do not rerun the original migrations on an existing deployment.
+
+The reply form accepts HTTPS video links. Loom and Google Drive file links embed
+inline, with an external link available if playback fails. Other hosts (including
+OneDrive or a shareable Clipchamp video page) open in a new tab rather than being
+loaded into an arbitrary iframe. A valid URL does not guarantee the destination is
+a playable video; check sharing permissions from the recipient's account.
+
+For Clipchamp, export the finished video, upload it to Google Drive, grant the
+recipient access, and paste the Drive file link and transcript into the reply.
+Slack already sends the stored link and pasted transcript; no worker redeployment
+or secret changes are required for this update.
+
+Acceptance checks: save/reload a Drive link, an existing Loom link, and another HTTPS
+host; verify inline vs external playback and recipient access. Confirm HTTP and
+script URLs are rejected and verify release timing still applies.
+
 ## Local mock preview (no credentials)
 
 Run `npm run dev -- --port 5173` from the repository folder, then open

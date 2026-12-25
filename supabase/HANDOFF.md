@@ -1,5 +1,15 @@
 # Return transmissions and Slack delivery handoff
 
+## Follow-up: non-Loom video links
+
+If the original feature is already deployed, apply only the new
+[`202612250001_return_video_links.sql`](migrations/202612250001_return_video_links.sql)
+migration for this update, then publish the updated frontend. It removes the old
+Loom-only database restriction. Loom and Google Drive links embed; other HTTPS video
+links open externally. Clipchamp exports can be uploaded to Google Drive. Existing
+reply permissions, release timing, and Slack secrets are unchanged. Verify saving,
+reloading, recipient playback, and a released Slack delivery with the new links.
+
 ## Resolved deployment inputs
 
 - Existing Supabase project reference: `qqjwfquxizbiesfcbvab`
